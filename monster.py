@@ -99,8 +99,7 @@ class Monster:
         if abs(dx) <= 1 and abs(dy) <= 1:
             # 相邻，攻击玩家
             if not (dx == 0 and dy == 0):
-                damage = max(1, self.attack - player.defense)
-                player.take_damage(damage)
+                player.take_damage(self.attack)
                 return
         
         # 移动向玩家
@@ -176,7 +175,8 @@ class Monster:
     
     def take_damage(self, damage):
         """受到伤害"""
-        self.hp -= max(0, damage - self.defense // 2)
+        actual_damage = max(1, damage - self.defense // 2)
+        self.hp -= actual_damage
         if self.hp < 0:
             self.hp = 0
     

@@ -134,13 +134,14 @@ class Player:
     
     def attack_entity(self, target):
         """攻击目标"""
-        damage = max(1, self.attack - target.defense)
-        target.take_damage(damage)
-        return damage
+        target.take_damage(self.attack)
+        actual_damage = max(1, self.attack - target.defense // 2)
+        return actual_damage
     
     def take_damage(self, damage):
         """受到伤害"""
-        self.hp -= max(0, damage - self.defense // 2)
+        actual_damage = max(1, damage - self.defense // 2)
+        self.hp -= actual_damage
         if self.hp < 0:
             self.hp = 0
     

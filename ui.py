@@ -44,22 +44,23 @@ class PlayerStatusPanel(UIPanel):
                         (self.x, self.y, self.width, self.height), 2)
         
         # 绘制玩家信息
-        y_offset = self.y + 10
-        x_offset = self.x + 10
+        y_offset = self.y + 15
+        x_offset = self.x + 15
+        line_height = UI_FONT_SIZE + 8
         
         # 等级
         level_text = FONT.render(f"等级: {self.player.level}", True, COLORS['WHITE'])
         surface.blit(level_text, (x_offset, y_offset))
-        y_offset += 25
+        y_offset += line_height + 5
         
         # 经验值
         exp_text = FONT.render(f"经验: {self.player.exp}/{self.player.exp_to_level}", True, COLORS['WHITE'])
         surface.blit(exp_text, (x_offset, y_offset))
-        y_offset += 5
+        y_offset += UI_FONT_SIZE + 5
         
         # 经验条
         exp_bar_width = self.width - 30
-        exp_bar_height = 8
+        exp_bar_height = 10
         exp_ratio = self.player.exp / self.player.exp_to_level
         
         pygame.draw.rect(surface, COLORS['BLACK'], 
@@ -68,16 +69,16 @@ class PlayerStatusPanel(UIPanel):
                         (x_offset, y_offset, int(exp_bar_width * exp_ratio), exp_bar_height))
         pygame.draw.rect(surface, COLORS['LIGHT_GRAY'], 
                         (x_offset, y_offset, exp_bar_width, exp_bar_height), 1)
-        y_offset += 20
+        y_offset += exp_bar_height + 15
         
         # 生命值
         hp_text = FONT.render(f"生命: {self.player.hp}/{self.player.max_hp}", True, COLORS['RED'])
         surface.blit(hp_text, (x_offset, y_offset))
-        y_offset += 5
+        y_offset += UI_FONT_SIZE + 5
         
         # 生命条
         hp_bar_width = self.width - 30
-        hp_bar_height = 10
+        hp_bar_height = 12
         hp_ratio = self.player.hp / self.player.max_hp
         
         pygame.draw.rect(surface, COLORS['BLACK'], 
@@ -86,44 +87,78 @@ class PlayerStatusPanel(UIPanel):
                         (x_offset, y_offset, int(hp_bar_width * hp_ratio), hp_bar_height))
         pygame.draw.rect(surface, COLORS['LIGHT_GRAY'], 
                         (x_offset, y_offset, hp_bar_width, hp_bar_height), 1)
-        y_offset += 25
+        y_offset += hp_bar_height + 15
         
         # 属性
         attack_text = FONT.render(f"攻击: {self.player.attack}", True, COLORS['ORANGE'])
         surface.blit(attack_text, (x_offset, y_offset))
-        y_offset += 20
+        y_offset += line_height
         
         defense_text = FONT.render(f"防御: {self.player.defense}", True, COLORS['BLUE'])
         surface.blit(defense_text, (x_offset, y_offset))
-        y_offset += 20
+        y_offset += line_height
         
         speed_text = FONT.render(f"速度: {self.player.speed}", True, COLORS['YELLOW'])
         surface.blit(speed_text, (x_offset, y_offset))
-        y_offset += 25
+        y_offset += line_height + 5
         
         # 金币
         gold_text = FONT.render(f"金币: {self.player.gold}", True, COLORS['GOLD'])
         surface.blit(gold_text, (x_offset, y_offset))
-        y_offset += 25
+        y_offset += line_height + 5
+        
+        # 分隔线
+        pygame.draw.line(surface, COLORS['LIGHT_GRAY'], 
+                        (x_offset, y_offset), (self.width - 15, y_offset), 1)
+        y_offset += 10
         
         # 装备
         equip_title = FONT.render("装备:", True, COLORS['WHITE'])
         surface.blit(equip_title, (x_offset, y_offset))
-        y_offset += 20
+        y_offset += line_height
+        
+        # 辅助函数：截断长文本
+        def truncate_text(text, max_width, font):
+            """截断文本以适应指定宽度"""
+            text_surface = font.render(text, True, COLORS['WHITE'])
+            if text_surface.get_width() <= max_width:
+                return text
+            
+            # 二分查找合适的截断位置
+            low, high = 0, len(text)
+            best = 0
+            while low <= high:
+                mid = (low + high) // 2
+                test_text = text[:mid] + "..."
+                test_surface = font.render(test_text, True, COLORS['WHITE'])
+                if test_surface.get_width() <= max_width:
+                    best = mid
+                    low = mid + 1
+                else:
+                    high = mid - 1
+            
+            if best > 0:
+                return text[:best] + "..."
+            return "..."
+        
+        max_text_width = self.width - 50  # 留出边距
         
         if self.player.weapon:
-            weapon_text = FONT_SMALL.render(f"武器: {self.player.weapon.name}", True, COLORS['GRAY'])
-            surface.blit(weapon_text, (x_offset + 10, y_offset))
-            y_offset += 15
+            weapon_name = truncate_text(self.player.weapon.name, max_text_width, FONT_SMALL)
+            weapon_text = FONT_SMALL.render(f"⚔ 武器: {weapon_name}", True, COLORS['LIGHT_GRAY'])
+            surface.blit(weapon_text, (x_offset + 5, y_offset))
+            y_offset += line_height - 2
         
         if self.player.armor:
-            armor_text = FONT_SMALL.render(f"护甲: {self.player.armor.name}", True, COLORS['GRAY'])
-            surface.blit(armor_text, (x_offset + 10, y_offset))
-            y_offset += 15
+            armor_name = truncate_text(self.player.armor.name, max_text_width, FONT_SMALL)
+            armor_text = FONT_SMALL.render(f"🛡 护甲: {armor_name}", True, COLORS['LIGHT_GRAY'])
+            surface.blit(armor_text, (x_offset + 5, y_offset))
+            y_offset += line_height - 2
         
         if self.player.accessory:
-            acc_text = FONT_SMALL.render(f"饰品: {self.player.accessory.name}", True, COLORS['GRAY'])
-            surface.blit(acc_text, (x_offset + 10, y_offset))
+            acc_name = truncate_text(self.player.accessory.name, max_text_width, FONT_SMALL)
+            acc_text = FONT_SMALL.render(f"💍 饰品: {acc_name}", True, COLORS['LIGHT_GRAY'])
+            surface.blit(acc_text, (x_offset + 5, y_offset))
             y_offset += 15
 
 class MessageLog:
@@ -214,10 +249,34 @@ class InventoryPanel(UIPanel):
         title = FONT_BIG.render("背包", True, COLORS['WHITE'])
         surface.blit(title, (self.x + self.width//2 - title.get_width()//2, self.y + 10))
         
+        # 辅助函数：截断长文本
+        def truncate_text(text, max_width, font):
+            """截断文本以适应指定宽度"""
+            text_surface = font.render(text, True, COLORS['WHITE'])
+            if text_surface.get_width() <= max_width:
+                return text
+            
+            low, high = 0, len(text)
+            best = 0
+            while low <= high:
+                mid = (low + high) // 2
+                test_text = text[:mid] + "..."
+                test_surface = font.render(test_text, True, COLORS['WHITE'])
+                if test_surface.get_width() <= max_width:
+                    best = mid
+                    low = mid + 1
+                else:
+                    high = mid - 1
+            
+            if best > 0:
+                return text[:best] + "..."
+            return "..."
+        
         # 物品列表
         y_offset = self.y + 60
         items_per_page = 10
         start_index = max(0, self.selected_index - items_per_page + 1)
+        max_text_width = self.width - 50  # 留出边距
         
         for i in range(start_index, min(start_index + items_per_page, len(self.player.inventory))):
             item = self.player.inventory[i]
@@ -228,13 +287,16 @@ class InventoryPanel(UIPanel):
                 pygame.draw.rect(surface, COLORS['TEAL'], 
                                 (self.x + 10, y_offset - 2, self.width - 20, UI_FONT_SIZE + 4))
             
-            # 物品名称
+            # 物品名称（截断长文本）
             item_name = getattr(item, 'name', '未知物品')
+            full_text = f"{i+1}. {item_name}"
+            truncated_text = truncate_text(full_text, max_text_width, FONT)
+            
             color = COLORS['GOLD'] if is_selected else COLORS['WHITE']
-            text_surface = FONT.render(f"{i+1}. {item_name}", True, color)
+            text_surface = FONT.render(truncated_text, True, color)
             surface.blit(text_surface, (self.x + 20, y_offset))
             
-            y_offset += UI_FONT_SIZE + 5
+            y_offset += UI_FONT_SIZE + 8
         
         # 操作提示
         hint = FONT_SMALL.render("↑↓选择 | Enter使用/装备 | Esc关闭", True, COLORS['GRAY'])

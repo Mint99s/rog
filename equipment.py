@@ -39,26 +39,36 @@ class Equipment:
     
     def _generate_name_suffix(self):
         """生成装备名字后缀"""
-        suffixes = {
-            'COMMON': ['普通的', '基础的', '简单的'],
-            'UNCOMMON': ['精良的', '优质的', '强化的'],
-            'RARE': ['稀有', '史诗', '传说'],
-            'EPIC': ['史诗的', '传说的', '神话的'],
-            'LEGENDARY': ['传说', '神话', '神器']
+        rarity_names = {
+            'COMMON': '普通',
+            'UNCOMMON': '精良',
+            'RARE': '稀有',
+            'EPIC': '史诗',
+            'LEGENDARY': '传说'
         }
         
-        rarity_suffixes = suffixes.get(self.rarity, ['普通的'])
+        suffixes = {
+            'COMMON': ['的', '基础', '简单'],
+            'UNCOMMON': ['的', '优质', '强化'],
+            'RARE': ['', '神秘', '古老'],
+            'EPIC': ['的', '传说', '神话'],
+            'LEGENDARY': ['', '神器', '至高']
+        }
+        
+        rarity_name = rarity_names.get(self.rarity, '普通')
+        rarity_suffixes = suffixes.get(self.rarity, ['的'])
         suffix = random.choice(rarity_suffixes)
         
         # 根据属性添加额外后缀
+        attr_suffix = ''
         if self.attack > 5:
-            suffix += ' 力量+'
+            attr_suffix = ' 力量+'
         elif self.defense > 5:
-            suffix += ' 守护+'
+            attr_suffix = ' 守护+'
         elif self.speed > 0:
-            suffix += ' 迅捷+'
+            attr_suffix = ' 迅捷+'
         
-        self.name = f"{self.rarity} {suffix} {self.name}"
+        self.name = f"[{rarity_name}] {self.name}{suffix}{attr_suffix}"
     
     def load_image(self):
         """加载装备图像"""

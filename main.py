@@ -463,6 +463,10 @@ class Game:
     
     def _draw(self):
         """绘制游戏"""
+        # 更新相机位置（每帧都更新，确保跟随玩家）
+        if self.player and self.dungeon:
+            self._update_camera()
+        
         # 清屏
         self.screen.fill(COLORS['BLACK'])
         
