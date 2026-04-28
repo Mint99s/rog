@@ -97,6 +97,9 @@ class Game:
         self.floor_level = 1
         self.turn_count = 0
         
+        # 重置玩家（解决重开后立即死亡的问题）
+        self.player = None
+        
         # 生成地牢
         self._generate_floor()
         
@@ -236,12 +239,12 @@ class Game:
     def _init_ui(self):
         """初始化UI组件"""
         # 状态面板（右侧）
-        panel_width = 200
+        panel_width = UI_STATUS_PANEL_WIDTH
         panel_x = SCREEN_WIDTH - panel_width
         self.status_panel = PlayerStatusPanel(panel_x, 0, panel_width, SCREEN_HEIGHT, self.player)
         
         # 消息日志（底部）
-        log_height = 100
+        log_height = UI_PANEL_HEIGHT
         log_y = SCREEN_HEIGHT - log_height
         log_width = SCREEN_WIDTH - panel_width
         self.message_log = MessageLog(0, log_y, log_width, log_height)
@@ -272,13 +275,18 @@ class Game:
     
     def _update_camera(self):
         """更新相机位置"""
-        # 让相机跟随玩家
-        target_x = self.player.x * TILE_SIZE - SCREEN_WIDTH // 2 + TILE_SIZE // 2
-        target_y = self.player.y * TILE_SIZE - (SCREEN_HEIGHT - UI_PANEL_HEIGHT) // 2 + TILE_SIZE // 2
+        # 考虑右侧状态面板和底部消息面板的宽度
+        # 可见区域的尺寸（减去右侧状态面板和底部消息面板）
+        visible_width = SCREEN_WIDTH - UI_STATUS_PANEL_WIDTH
+        visible_height = SCREEN_HEIGHT - UI_PANEL_HEIGHT
+        
+        # 让玩家在左侧可见区域的中心
+        target_x = self.player.x * TILE_SIZE - visible_width // 2 + TILE_SIZE // 2
+        target_y = self.player.y * TILE_SIZE - visible_height // 2 + TILE_SIZE // 2
         
         # 限制相机位置
-        max_camera_x = self.dungeon.width * TILE_SIZE - SCREEN_WIDTH
-        max_camera_y = self.dungeon.height * TILE_SIZE - (SCREEN_HEIGHT - UI_PANEL_HEIGHT)
+        max_camera_x = self.dungeon.width * TILE_SIZE - visible_width
+        max_camera_y = self.dungeon.height * TILE_SIZE - visible_height
         
         self.camera_x = max(0, min(target_x, max_camera_x))
         self.camera_y = max(0, min(target_y, max_camera_y))
